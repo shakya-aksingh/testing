@@ -1,0 +1,285 @@
+Project Requirement: AI-Powered Self-Healing Multi-Agent Web Scraping System
+
+1. Project Background
+
+We are developing a Provider 360 application in the US healthcare domain. One of its key functionalities is healthcare provider license verification across different US states.
+
+Each US state has its own licensing board website, and we have developed state-specific web scrapers to extract provider license information.
+
+The scrapers collect information such as:
+
+* Provider name
+* License number
+* License status
+* License issue date
+* License expiration date
+* Licensing authority and verification details
+
+2. Business Problem
+
+There are separate licensing websites for different US states. These websites frequently change their underlying structures and implementations.
+
+Examples include:
+
+* HTML and DOM structure changes.
+* CSS selectors and element IDs changing.
+* Search forms and input fields changing.
+* Result table structures changing.
+* API endpoints or response schemas changing.
+* Authentication mechanisms changing.
+
+Because our scrapers depend on these website structures, any significant change can cause the scraper to fail.
+
+Currently, developers need to manually:
+
+1. Identify the failed scraper.
+2. Investigate the error logs.
+3. Compare the previous and current website structures.
+4. Identify the root cause.
+5. Modify the scraper code.
+6. Execute tests.
+7. Deploy the corrected implementation.
+
+This manual process increases maintenance effort and recovery time.
+
+3. Proposed Solution
+
+We want to develop an AI-powered self-healing web scraping system using a Multi-Agent Architecture.
+
+The objective is to automatically detect scraper failures, investigate website changes, identify root causes, generate code fixes, validate the changes, and raise GitHub Pull Requests.
+
+The system should use specialized AI agents coordinated through LangGraph.
+
+4. Expected Multi-Agent Architecture
+
+Design the following specialized agents:
+
+Agent 1: Failure Detection Agent
+
+* Monitor state-specific scraper executions.
+* Detect exceptions, HTTP errors, timeouts and parsing failures.
+* Capture logs, stack traces, timestamps and scraper metadata.
+* Generate structured failure events.
+
+Agent 2: Failure Classification Agent
+
+* Classify the failure into appropriate categories.
+* Differentiate website changes from network failures, authentication issues, rate limiting and internal application errors.
+* Decide whether the issue requires an agentic repair workflow.
+
+Agent 3: Website Change Detection Agent
+
+* Collect the previous successful HTML/DOM snapshot.
+* Capture the current website structure.
+* Compare old and new HTML/DOM structures.
+* Identify changes in selectors, element IDs, forms, buttons and result tables.
+* Analyze relevant API request and response schema changes where authorized.
+* Generate a structured change report.
+
+Agent 4: Root Cause Analysis Agent
+
+* Analyze failure logs and stack traces.
+* Compare old and new website structures.
+* Retrieve the existing scraper source code.
+* Correlate the website changes with the scraper failure.
+* Identify the most probable root cause.
+* Provide evidence and confidence scores.
+
+Agent 5: Code Repair Agent
+
+* Retrieve the relevant scraper source code.
+* Understand the existing implementation and business logic.
+* Generate a minimal code patch based on the identified root cause.
+* Avoid unnecessary changes to unrelated functionality.
+* Generate a unified diff for review.
+
+Agent 6: Testing and Validation Agent
+
+* Perform syntax and static code checks.
+* Execute unit tests.
+* Execute integration tests.
+* Execute regression tests.
+* Validate extracted provider and license information.
+* Verify that the proposed changes do not break existing functionality.
+* Return structured test results.
+
+Agent 7: GitHub PR Creation Agent
+
+* Create a feature branch.
+* Apply the validated patch.
+* Commit and push the changes.
+* Create a GitHub Pull Request.
+* Include the root cause analysis, code changes and test results in the PR description.
+* Ensure human review and approval before production deployment.
+
+5. Technical Architecture Requirements
+
+Design a production-grade architecture using the following technologies:
+
+* Programming Language: Python
+* Backend Framework: FastAPI
+* Agent Orchestration: LangGraph
+* LLM: GPT models or an appropriate enterprise LLM
+* Web Scraping: Playwright, BeautifulSoup and lxml
+* Messaging: Kafka or RabbitMQ
+* Database: PostgreSQL
+* Object Storage: AWS S3
+* Caching: Redis
+* Version Control: GitHub
+* CI/CD: GitHub Actions
+* Cloud: AWS
+* Observability: OpenTelemetry, Prometheus and Grafana
+
+You can recommend alternatives where technically justified.
+
+6. Detailed Functional Requirements
+
+Explain the complete end-to-end execution flow:
+
+1. A state-specific scraper executes.
+2. The scraper encounters a failure.
+3. A structured failure event is published.
+4. The orchestration service consumes the event.
+5. The failure classification agent identifies the failure type.
+6. If the failure is transient, the system applies retry mechanisms.
+7. If the failure is caused by website changes, the system collects historical and current website snapshots.
+8. The website comparison component identifies structural differences.
+9. The RCA agent determines the actual reason for failure.
+10. The code repair agent generates a minimal code patch.
+11. The testing agent validates the proposed fix.
+12. If testing fails, the workflow can retry code generation with bounded attempts.
+13. If testing passes, the GitHub integration creates a Pull Request.
+14. A developer reviews and approves the PR.
+15. The standard CI/CD pipeline handles deployment.
+
+7. LangGraph Implementation Requirements
+
+Explain how to implement the architecture using LangGraph.
+
+Include:
+
+* StateGraph design.
+* Shared state definition using TypedDict or Pydantic.
+* Individual agent nodes.
+* Conditional edges.
+* Failure routing.
+* Retry mechanisms.
+* Checkpointing and persistent state.
+* Human-in-the-loop approval using interrupts.
+* Maximum retry limits.
+* Workflow recovery and idempotency.
+
+Provide actual Python code examples for the important components.
+
+8. Website Comparison and Change Detection
+
+Explain how to reliably compare old and new website structures.
+
+Cover:
+
+* HTML normalization.
+* DOM tree comparison.
+* CSS selector comparison.
+* Element ID and class changes.
+* Dynamic content filtering.
+* API response schema comparison.
+* Semantic analysis using LLMs.
+* Identifying changes that actually affect scraper extraction logic.
+
+Explain why simple string-based HTML comparison is insufficient.
+
+9. Context Engineering and RAG
+
+Explain how to provide the right context to each agent.
+
+Consider:
+
+* Historical scraper source code.
+* Previous successful HTML snapshots.
+* Current website DOM.
+* Previous failure reports.
+* Execution logs and stack traces.
+* Historical code fixes.
+* Unit and regression test cases.
+* Website-specific metadata.
+
+Discuss whether a vector database is required or whether PostgreSQL, object storage and repository-based retrieval are sufficient.
+
+Explain how to avoid sending entire HTML pages or repositories to the LLM unnecessarily.
+
+10. Production-Level Reliability and Security
+
+Cover:
+
+* Failure handling and bounded retries.
+* Confidence-based decision-making.
+* Hallucination prevention.
+* Code validation and sandbox execution.
+* Prompt injection protection from untrusted website content.
+* GitHub access control.
+* Secrets management.
+* Audit logging.
+* Human approval.
+* Rate limiting and backoff.
+* Monitoring and alerting.
+* LLM cost and latency optimization.
+
+The system must never automatically deploy unvalidated LLM-generated code.
+
+It must not bypass CAPTCHA, authentication controls, website access restrictions or other anti-bot mechanisms.
+
+11. Monitoring and Evaluation Metrics
+
+Define KPIs for the system, including:
+
+* Failure detection rate.
+* Mean Time to Detect (MTTD).
+* Mean Time to Repair (MTTR).
+* Root cause analysis accuracy.
+* Generated patch acceptance rate.
+* Automated testing success rate.
+* Regression rate.
+* Human intervention rate.
+* Cost per successful repair.
+
+12. Expected Deliverables
+
+I want a comprehensive technical explanation with:
+
+1. High-level system architecture diagram.
+2. Detailed multi-agent architecture diagram.
+3. LangGraph workflow diagram.
+4. Sequence diagram showing agent communication.
+5. Individual agent responsibilities.
+6. Complete end-to-end execution walkthrough using a realistic US state license verification example.
+7. Production-ready Python project structure.
+8. LangGraph implementation examples.
+9. FastAPI integration.
+10. Kafka/RabbitMQ event processing.
+11. Website snapshot and DOM comparison implementation.
+12. LLM-based root cause analysis and code repair examples.
+13. Automated testing implementation.
+14. GitHub PR creation integration.
+15. AWS deployment architecture.
+16. Observability and monitoring strategy.
+17. Security and governance controls.
+
+13. Important Expectations
+
+The solution should be designed at Senior GenAI Engineer / Production Architect level, not as a basic multi-agent demo.
+
+Explain the reasoning behind every major architectural decision.
+
+Use a hybrid architecture:
+
+* Deterministic Python services for monitoring, snapshot collection, DOM comparison, testing and GitHub operations.
+* LLM-powered agents for reasoning, root cause analysis and code repair.
+* LangGraph for orchestration, shared state, routing, retries and human approval.
+
+Avoid unnecessary LLM calls.
+
+Use practical examples based on healthcare provider license verification websites.
+
+Distinguish between conceptual design and components that are actually implemented in code.
+
+The final goal is to build a scalable, maintainable and secure AI-powered self-healing scraping platform that can automatically investigate and propose fixes for failures across multiple US state licensing websites.
